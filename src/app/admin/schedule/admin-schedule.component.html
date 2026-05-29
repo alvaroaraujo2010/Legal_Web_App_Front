@@ -1,0 +1,101 @@
+<div class="page">
+  <header class="page__head">
+    <div>
+      <h1>Agenda</h1>
+      <p class="muted">Vista semanal con bloques de disponibilidad, reservas y bloqueos.</p>
+    </div>
+    <div class="week-actions">
+      <button type="button" class="btn" (click)="moveWeek(-1)">Semana anterior</button>
+      <button type="button" class="btn" (click)="moveWeek(1)">Semana siguiente</button>
+    </div>
+  </header>
+
+  @if (loadError()) {
+    <p class="banner" role="alert">{{ loadError() }}</p>
+  }
+
+  <section class="form">
+    <h2>{{ editingId() ? 'Editar bloque' : 'Nuevo bloque' }}</h2>
+    <div class="form__grid">
+      <label>
+        <span>Titulo</span>
+        <input maxlength="160" [ngModel]="form().titulo" (ngModelChange)="setField('titulo', $event)" />
+        @if (showFieldError('titulo')) {
+          <small>{{ fieldError('titulo') }}</small>
+        }
+      </label>
+      <label>
+        <span>Fecha</span>
+        <input type="date" [ngModel]="form().fecha" (ngModelChange)="setField('fecha', $event)" />
+        @if (showFieldError('fecha')) {
+          <small>{{ fieldError('fecha') }}</small>
+        }
+      </label>
+      <label>
+        <span>Inicio</span>
+        <input type="time" [ngModel]="form().horaInicio" (ngModelChange)="setField('horaInicio', $event)" />
+        @if (showFieldError('horaInicio')) {
+          <small>{{ fieldError('horaInicio') }}</small>
+        }
+      </label>
+      <label>
+        <span>Fin</span>
+        <input type="time" [ngModel]="form().horaFin" (ngModelChange)="setField('horaFin', $event)" />
+        @if (showFieldError('horaFin')) {
+          <small>{{ fieldError('horaFin') }}</small>
+        }
+      </label>
+      <label>
+        <span>Estado</span>
+        <select [ngModel]="form().estado" (ngModelChange)="setField('estado', $event)">
+          <option value="disponible">Disponible</option>
+          <option value="reservado">Reservado</option>
+          <option value="bloqueado">Bloqueado</option>
+        </select>
+      </label>
+      <label>
+        <span>Responsable</span>
+        <input maxlength="80" [ngModel]="form().responsable" (ngModelChange)="setField('responsable', $event)" />
+        @if (showFieldError('responsable')) {
+          <small>{{ fieldError('responsable') }}</small>
+        }
+      </label>
+      <label class="wide">
+        <span>Notas</span>
+        <textarea rows="2" maxlength="2000" [ngModel]="form().notas" (ngModelChange)="setField('notas', $event)"></textarea>
+        @if (showFieldError('notas')) {
+          <small>{{ fieldError('notas') }}</small>
+        }
+      </label>
+    </div>
+    <div class="form__actions">
+      <button type="button" class="btn btn--primary" (click)="save()" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Guardar' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="btn btn--ghost" (click)="startCreate()">Cancelar edicion</button>
+      }
+    </div>
+  </section>
+
+  <section class="calendar">
+    @for (day of days(); track day.value) {
+      <article class="day">
+        <h3>{{ day.label }}</h3>
+        @for (row of rowsForDay(day.value); track row.id) {
+          <div class="block" [class]="'block block--' + row['estado']">
+            <strong>{{ row['horaInicio'] }} - {{ row['horaFin'] }}</strong>
+            <span>{{ row['titulo'] }}</span>
+            <small>{{ row['estado'] }} @if (row['responsable']) { · {{ row['responsable'] }} }</small>
+            <div class="block__actions">
+              <button type="button" (click)="startEdit(row)">Editar</button>
+              <button type="button" (click)="remove(row)">Eliminar</button>
+            </div>
+          </div>
+        } @empty {
+          <p class="empty">Sin bloques</p>
+        }
+      </article>
+    }
+  </section>
+</div>

@@ -1,0 +1,13 @@
+# LEGAL_WEB_APP frontend. En Netlify: Base y Package vacíos.
+
+[build]
+  command = "npm ci && npm run build"
+  publish = "dist/legal-web-app/browser"
+
+[build.environment]
+  NODE_VERSION = "20"
+
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

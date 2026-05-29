@@ -1,0 +1,102 @@
+<div class="page">
+  <header class="page__head">
+    <p class="eyebrow">Citas</p>
+    <h1>Solicitud de consulta juridica</h1>
+    <p class="page__intro">
+      Complete el formulario. Los datos se registran de forma segura. La cita queda en estado
+      <strong>pendiente</strong> hasta confirmacion por el despacho.
+    </p>
+  </header>
+
+  @if (successId()) {
+    <div class="banner banner--ok" role="status">
+      <p>
+        Solicitud registrada correctamente. Referencia:
+        <code>{{ successId() }}</code>
+      </p>
+      <a routerLink="/" class="btn btn--ghost">Volver al inicio</a>
+    </div>
+  }
+
+  @if (errorMsg()) {
+    <div class="banner banner--err" role="alert">
+      <p>{{ errorMsg() }}</p>
+    </div>
+  }
+
+  <form class="form" [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="form__grid">
+      <label class="field">
+        <span>Nombre y apellidos</span>
+        <input type="text" formControlName="nombreCompleto" autocomplete="name" />
+        @if (form.controls.nombreCompleto.touched && form.controls.nombreCompleto.invalid) {
+          <small class="field__err">Indique al menos 3 caracteres.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Telefono</span>
+        <input type="tel" formControlName="telefono" autocomplete="tel" />
+        @if (form.controls.telefono.touched && form.controls.telefono.invalid) {
+          <small class="field__err">Telefono no valido.</small>
+        }
+      </label>
+
+      <label class="field field--wide">
+        <span>Correo electronico</span>
+        <input type="email" formControlName="email" autocomplete="email" />
+        @if (form.controls.email.touched && form.controls.email.invalid) {
+          <small class="field__err">Introduzca un correo valido.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Area legal</span>
+        <select formControlName="area">
+          <option value="civil">Civil</option>
+          <option value="laboral">Laboral</option>
+          <option value="familia">Familia</option>
+          <option value="comercial">Comercial</option>
+          <option value="administrativo">Administrativo</option>
+          <option value="otro">Otro</option>
+        </select>
+      </label>
+
+      <label class="field">
+        <span>Fecha preferida</span>
+        <input type="date" formControlName="fechaPreferida" />
+        @if (form.controls.fechaPreferida.touched && form.controls.fechaPreferida.invalid) {
+          <small class="field__err">Seleccione una fecha.</small>
+        }
+      </label>
+
+      <label class="field">
+        <span>Hora preferida (opcional)</span>
+        <input type="time" formControlName="horaPreferida" />
+      </label>
+
+      <label class="field field--wide">
+        <span>Motivo de la consulta</span>
+        <textarea rows="6" formControlName="motivoConsulta"></textarea>
+        @if (form.controls.motivoConsulta.touched && form.controls.motivoConsulta.invalid) {
+          <small class="field__err">Describa el asunto con al menos 10 caracteres.</small>
+        }
+      </label>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" formControlName="consentimientoDatos" />
+      <span>Acepto el tratamiento de mis datos personales para gestionar esta solicitud.</span>
+    </label>
+    @if (form.controls.consentimientoDatos.touched && form.controls.consentimientoDatos.invalid) {
+      <small class="field__err">Debe aceptar el tratamiento de datos para enviar la solicitud.</small>
+    }
+
+    <div class="form__actions">
+      <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+        {{ submitting() ? 'Enviando...' : 'Enviar solicitud' }}
+      </button>
+      <a routerLink="/" class="btn btn--ghost">Cancelar</a>
+    </div>
+  </form>
+</div>

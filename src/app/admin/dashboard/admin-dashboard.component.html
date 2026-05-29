@@ -1,0 +1,80 @@
+<div class="dashboard">
+  <header class="dashboard__head">
+    <div>
+      <h1>Resumen</h1>
+      <p>Vista inicial del despacho con indicadores operativos y accesos rapidos.</p>
+    </div>
+    <button type="button" class="btn" (click)="refresh()">Actualizar</button>
+  </header>
+
+  @if (loadError()) {
+    <p class="banner" role="alert">{{ loadError() }}</p>
+  }
+
+  <section class="kpis" aria-label="Indicadores">
+    <article class="kpi">
+      <span>Citas del mes</span>
+      <strong>{{ currentMonthAppointments() }}</strong>
+    </article>
+    <article class="kpi">
+      <span>Pendientes</span>
+      <strong>{{ pendingAppointments() }}</strong>
+    </article>
+    <article class="kpi">
+      <span>Confirmadas</span>
+      <strong>{{ confirmedAppointments() }}</strong>
+    </article>
+    <article class="kpi">
+      <span>Clientes</span>
+      <strong>{{ clients().length }}</strong>
+    </article>
+    <article class="kpi">
+      <span>Mensajes nuevos</span>
+      <strong>{{ newMessages() }}</strong>
+    </article>
+    <article class="kpi">
+      <span>Bloques agenda</span>
+      <strong>{{ schedule().length }}</strong>
+    </article>
+  </section>
+
+  <section class="quick" aria-label="Accesos rapidos">
+    <a routerLink="/admin/citas">Gestionar citas</a>
+    <a routerLink="/admin/clientes">Crear cliente</a>
+    <a routerLink="/admin/agenda">Organizar agenda</a>
+    <a routerLink="/admin/mensajes">Revisar mensajes</a>
+  </section>
+
+  <section class="panel">
+    <h2>Ultimas solicitudes de cita</h2>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Registro</th>
+            <th>Solicitante</th>
+            <th>Area</th>
+            <th>Estado</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (item of nextAppointments(); track item.id) {
+            <tr>
+              <td>{{ item.createdAt | date: 'short' }}</td>
+              <td>
+                <strong>{{ item.nombreCompleto }}</strong>
+                <span>{{ item.telefono }}</span>
+              </td>
+              <td>{{ item.area }}</td>
+              <td>{{ item.estado }}</td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="4">No hay citas registradas.</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  </section>
+</div>

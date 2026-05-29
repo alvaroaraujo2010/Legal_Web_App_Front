@@ -1,0 +1,171 @@
+<div class="page">
+  <header class="page__head">
+    <div>
+      <h1>Solicitudes de cita</h1>
+      <p class="muted">Bandeja operativa para seguimiento, filtros y notas internas.</p>
+    </div>
+    <button type="button" class="btn" (click)="exportCsv()" [disabled]="exporting()">
+      {{ exporting() ? 'Exportando...' : 'Exportar CSV' }}
+    </button>
+  </header>
+
+  <section class="filters" aria-label="Filtros de citas">
+    <label>
+      <span>Buscar</span>
+      <input
+        type="search"
+        placeholder="Nombre, telefono o correo"
+        [value]="filters().search"
+        (input)="onFilterChange('search', $event)"
+        (keyup.enter)="refresh()"
+      />
+    </label>
+
+    <label>
+      <span>Estado</span>
+      <select [value]="filters().estado" (change)="onFilterChange('estado', $event)">
+        <option value="">Todos</option>
+        <option value="pendiente">Pendiente</option>
+        <option value="confirmada">Confirmada</option>
+        <option value="cancelada">Cancelada</option>
+      </select>
+    </label>
+
+    <label>
+      <span>Area</span>
+      <select [value]="filters().area" (change)="onFilterChange('area', $event)">
+        @for (area of areas; track area.value) {
+          <option [value]="area.value">{{ area.label }}</option>
+        }
+      </select>
+    </label>
+
+    <label>
+      <span>Desde</span>
+      <input type="date" [value]="filters().fechaDesde" (change)="onFilterChange('fechaDesde', $event)" />
+    </label>
+
+    <label>
+      <span>Hasta</span>
+      <input type="date" [value]="filters().fechaHasta" (change)="onFilterChange('fechaHasta', $event)" />
+    </label>
+
+    <div class="filters__actions">
+      <button type="button" class="btn btn--primary" (click)="refresh()">Filtrar</button>
+      <button type="button" class="btn btn--ghost" (click)="clearFilters()">Limpiar</button>
+    </div>
+  </section>
+
+  @if (loadError()) {
+    <p class="banner" role="alert">{{ loadError() }}</p>
+  }
+
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          <th>Registro</th>
+          <th>Solicitante</th>
+          <th>Agenda</th>
+          <th>Gestion</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (r of rows(); track r.id) {
+          <tr>
+            <td>
+              <div class="stack">
+                <span>{{ r.createdAt | date: 'short' }}</span>
+                <span class="muted">Origen: {{ r.origen }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="stack">
+                <strong>{{ r.nombreCompleto }}</strong>
+                <span>{{ r.email }}</span>
+                <span class="muted">{{ r.telefono }}</span>
+              </div>
+            </td>
+            <td>
+              <div class="stack">
+                <span>{{ r.fechaPreferida }}</span>
+                @if (r.horaPreferida) {
+                  <span class="muted">{{ r.horaPreferida }}</span>
+                }
+                <span class="pill">{{ r.area }}</span>
+                @if (r.client) {
+                  <span class="muted">Cliente: {{ r.client.nombreCompleto }}</span>
+                }
+              </div>
+            </td>
+            <td>
+              <div class="manage">
+                <select
+                  class="sel"
+                  [value]="r.estado"
+                  [disabled]="savingId() === r.id"
+                  (change)="onEstadoChange(r, $event)"
+                  [attr.aria-label]="'Estado de ' + r.nombreCompleto"
+                >
+                  <option value="pendiente">pendiente</option>
+                  <option value="confirmada">confirmada</option>
+                  <option value="cancelada">cancelada</option>
+                </select>
+
+                <select
+                  class="sel"
+                  [value]="r.area"
+                  [disabled]="savingId() === r.id"
+                  (change)="onAreaChange(r, $event)"
+                  [attr.aria-label]="'Area de ' + r.nombreCompleto"
+                >
+                  <option value="civil">civil</option>
+                  <option value="laboral">laboral</option>
+                  <option value="familia">familia</option>
+                  <option value="comercial">comercial</option>
+                  <option value="administrativo">administrativo</option>
+                  <option value="otro">otro</option>
+                </select>
+
+                <select
+                  class="sel"
+                  [value]="r.clientId ?? ''"
+                  [disabled]="savingId() === r.id"
+                  (change)="onClientChange(r, $event)"
+                  [attr.aria-label]="'Cliente de ' + r.nombreCompleto"
+                >
+                  <option value="">Sin cliente</option>
+                  @for (client of clients(); track client.id) {
+                    <option [value]="client.id">{{ client['nombreCompleto'] }}</option>
+                  }
+                </select>
+              </div>
+            </td>
+          </tr>
+          <tr class="detail">
+            <td colspan="4">
+              <div class="detail__grid">
+                <p><span class="lbl">Motivo:</span> {{ r.motivoConsulta }}</p>
+                <label class="notes">
+                  <span>Notas internas</span>
+                  <textarea
+                    rows="2"
+                    maxlength="2000"
+                    [value]="r.notasInternas ?? ''"
+                    [disabled]="savingId() === r.id"
+                    (blur)="onNotasBlur(r, $event)"
+                    placeholder="Ej: llamar manana, confirmo por WhatsApp, pedir documentos..."
+                  ></textarea>
+                </label>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td colspan="4" class="muted">No hay solicitudes con los filtros actuales.</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

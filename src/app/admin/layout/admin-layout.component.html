@@ -1,0 +1,27 @@
+<div class="admin-shell">
+  <header class="admin-top">
+    <div class="admin-brand">
+      <span class="admin-brand__logo-wrap" aria-hidden="true">
+        <img
+          class="admin-brand__logo"
+          src="/assets/images/brand/logo-white.png"
+          alt=""
+        />
+      </span>
+      <span class="admin-brand__label">Panel</span>
+    </div>
+    <nav class="admin-nav">
+      <a routerLink="/admin/resumen" routerLinkActive="is-active">Resumen</a>
+      <a routerLink="/admin/citas" routerLinkActive="is-active">Citas</a>
+      <a routerLink="/admin/clientes" routerLinkActive="is-active">Clientes</a>
+      <a routerLink="/admin/agenda" routerLinkActive="is-active">Agenda</a>
+      <a routerLink="/admin/mensajes" routerLinkActive="is-active">Mensajes</a>
+      <a routerLink="/admin/ajustes" routerLinkActive="is-active">Ajustes</a>
+      <a routerLink="/admin/cambiar-contrasena" routerLinkActive="is-active">Clave</a>
+      <button type="button" class="linkish" (click)="logout()">Cerrar sesion</button>
+    </nav>
+  </header>
+  <main class="admin-main">
+    <router-outlet />
+  </main>
+</div>

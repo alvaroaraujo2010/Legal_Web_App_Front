@@ -1,0 +1,107 @@
+<div class="page">
+  <header class="page__head">
+    <div>
+      <h1>{{ config().title }}</h1>
+      <p class="muted">{{ config().description }}</p>
+    </div>
+    <button type="button" class="btn" (click)="startCreate()">Nuevo</button>
+  </header>
+
+  @if (loadError()) {
+    <p class="banner" role="alert">{{ loadError() }}</p>
+  }
+
+  <section class="form" aria-label="Formulario">
+    <h2>{{ editingId() ? 'Editar registro' : 'Nuevo registro' }}</h2>
+    <div class="form__grid">
+      @for (field of config().fields; track field.key) {
+        <label class="field" [class.field--wide]="field.type === 'textarea'">
+          <span>{{ field.label }}</span>
+          @if (field.type === 'textarea') {
+            <textarea
+              rows="3"
+              [required]="!!field.required"
+              [attr.maxlength]="field.maxLength ?? null"
+              [ngModel]="form()[field.key]"
+              (ngModelChange)="setValue(field.key, $event)"
+            ></textarea>
+          } @else if (field.type === 'select') {
+            <select
+              [required]="!!field.required"
+              [ngModel]="form()[field.key]"
+              (ngModelChange)="setValue(field.key, $event)"
+            >
+              @for (option of field.options ?? []; track option.value) {
+                <option [value]="option.value">{{ option.label }}</option>
+              }
+            </select>
+          } @else if (field.type === 'checkbox') {
+            <label class="check">
+              <input
+                type="checkbox"
+                [ngModel]="form()[field.key]"
+                (ngModelChange)="setValue(field.key, $event)"
+              />
+              <span>Activo</span>
+            </label>
+          } @else {
+            <input
+              [type]="field.type || 'text'"
+              [required]="!!field.required"
+              [attr.maxlength]="field.maxLength ?? null"
+              [ngModel]="form()[field.key]"
+              (ngModelChange)="setValue(field.key, $event)"
+            />
+          }
+          @if (showError(field)) {
+            <small class="field__err">{{ fieldError(field) }}</small>
+          }
+        </label>
+      }
+    </div>
+    <div class="form__actions">
+      <button type="button" class="btn btn--primary" (click)="save()" [disabled]="saving()">
+        {{ saving() ? 'Guardando...' : 'Guardar' }}
+      </button>
+      @if (editingId()) {
+        <button type="button" class="btn btn--ghost" (click)="startCreate()">Cancelar edicion</button>
+      }
+    </div>
+  </section>
+
+  <div class="table-wrap">
+    <table class="tbl">
+      <thead>
+        <tr>
+          @for (column of config().columns; track column) {
+            <th>{{ column }}</th>
+          }
+          <th>Actualizado</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (row of rows(); track row.id) {
+          <tr>
+            @for (column of config().columns; track column) {
+              <td>{{ display(row, column) }}</td>
+            }
+            <td>{{ display(row, 'updatedAt') | date: 'short' }}</td>
+            <td>
+              <div class="actions">
+                <button type="button" class="btn btn--mini" (click)="startEdit(row)">Editar</button>
+                <button type="button" class="btn btn--mini btn--danger" (click)="remove(row)">Eliminar</button>
+              </div>
+            </td>
+          </tr>
+        } @empty {
+          <tr>
+            <td [attr.colspan]="config().columns.length + 2" class="muted">
+              No hay registros todavia.
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
